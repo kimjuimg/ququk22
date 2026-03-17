@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>컴퓨팅 시스템의 구성과 작동</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#2563EB; --blue-light:#DBEAFE; --blue-dark:#1E3A5F; --blue-mid:#EFF6FF;
+  --green:#16A34A; --green-light:#DCFCE7;
+  --orange:#EA580C; --orange-light:#FED7AA;
+  --purple:#7C3AED; --purple-light:#EDE9FE;
+  --red-light:#FEE2E2; --yellow-light:#FEF3C7;
+  --gray:#6B7280; --border:#E5E7EB; --bg:#F0F4F8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:#1F2937;line-height:1.7;}
+
+/* 전체 래퍼 */
+.wrapper{max-width:900px;margin:0 auto;padding:24px 20px 40px;}
+
+/* 상단 헤더 */
+.site-header{background:linear-gradient(135deg,#1E3A5F 0%,#2563EB 100%);border-radius:16px;padding:32px 40px;margin-bottom:24px;position:relative;overflow:hidden;}
+.site-header::after{content:'';position:absolute;right:-30px;top:-30px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.06);}
+.site-header::before{content:'';position:absolute;right:60px;bottom:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.04);}
+.header-badge{display:inline-block;background:rgba(255,255,255,0.18);color:#BAE6FD;font-size:11px;font-weight:700;letter-spacing:2px;padding:4px 12px;border-radius:20px;margin-bottom:10px;}
+.site-header h1{font-family:'Noto Serif KR',serif;font-size:26px;color:#fff;margin-bottom:6px;}
+.site-header p{color:#93C5FD;font-size:13px;}
+.progress-row{display:flex;gap:16px;margin-top:20px;flex-wrap:wrap;}
+.prog-item{background:rgba(255,255,255,0.12);border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:background 0.15s;}
+.prog-item:hover{background:rgba(255,255,255,0.2);}
+.prog-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.prog-dot.done{background:#34D399;}
+.prog-dot.active{background:#FCD34D;}
+.prog-dot.todo{background:rgba(255,255,255,0.3);}
+.prog-label{font-size:12px;color:#fff;font-weight:600;}
+
+/* 탭 */
+.tabs{display:flex;gap:0;background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:6px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.tab-btn{flex:1;padding:10px 8px;border:none;background:transparent;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-size:13.5px;font-weight:700;color:var(--gray);transition:all 0.18s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.tab-btn:hover{background:var(--bg);color:#374151;}
+.tab-btn.active{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,0.3);}
+.tab-icon{font-size:15px;}
+
+/* 패널 */
+.panel{display:none;animation:fadeIn 0.25s ease;}
+.panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ========== 공통 스타일 ========== */
+.card{background:#fff;border-radius:14px;padding:28px 32px;border:1.5px solid var(--border);margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+.section-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:900;color:var(--blue-dark);padding-bottom:8px;border-bottom:3px solid var(--blue);margin-bottom:16px;}
+.sec-num{display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--blue);color:#fff;border-radius:7px;font-size:14px;font-weight:900;flex-shrink:0;}
+.def-box{background:var(--blue-light);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:10px;font-size:14px;}
+.def-box strong{color:var(--blue);}
+.sub-title{font-size:14px;font-weight:700;color:var(--blue-dark);margin:16px 0 8px;display:flex;align-items:center;gap:6px;}
+.sub-title::before{content:'';display:inline-block;width:7px;height:7px;background:var(--blue);border-radius:50%;flex-shrink:0;}
+body-text{font-size:14px;color:#4B5563;}
+p.body{font-size:14px;color:#4B5563;margin-bottom:6px;}
+p.body.indent{padding-left:16px;}
+
+/* 카드 그리드 */
+.card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.card-grid.three{grid-template-columns:repeat(3,1fr);}
+.info-card{border-radius:10px;padding:13px 14px;border:1.5px solid transparent;}
+.info-card.blue{background:var(--blue-light);border-color:#93C5FD;}
+.info-card.green{background:var(--green-light);border-color:#86EFAC;}
+.info-card.yellow{background:var(--yellow-light);border-color:#FCD34D;}
+.info-card.red{background:var(--red-light);border-color:#FCA5A5;}
+.info-card.purple{background:var(--purple-light);border-color:#C4B5FD;}
+.info-card.full{grid-column:1/-1;}
+.ic-icon{font-size:20px;margin-bottom:5px;}
+.ic-label{font-size:13px;font-weight:700;color:#374151;margin-bottom:3px;}
+.ic-desc{font-size:12.5px;color:#4B5563;line-height:1.5;}
+.ic-ex{font-size:11.5px;color:var(--gray);margin-top:3px;}
+
+/* VS 박스 */
+.vs-box{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:14px 0;}
+.vs-card{border-radius:12px;padding:16px;text-align:center;}
+.vs-card.cpu{background:var(--blue-light);border:2px solid #93C5FD;}
+.vs-card.gpu{background:var(--green-light);border:2px solid #86EFAC;}
+.vs-label{font-size:19px;font-weight:900;margin-bottom:3px;}
+.vs-label.cpu{color:var(--blue);}
+.vs-label.gpu{color:var(--green);}
+.vs-nick{font-size:11px;color:var(--gray);margin-bottom:8px;}
+.vs-row{font-size:12px;color:#374151;margin:2px 0;}
+.vs-sep{font-size:22px;font-weight:900;color:var(--gray);text-align:center;}
+
+/* 비교 테이블 */
+.ctable{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;}
+.ctable th{background:var(--blue-dark);color:#fff;padding:9px 12px;text-align:left;font-weight:700;}
+.ctable th:first-child{border-radius:6px 0 0 0;}
+.ctable th:last-child{border-radius:0 6px 0 0;}
+.ctable td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top;}
+.ctable tr:nth-child(even) td{background:#F8FAFC;}
+.ctable td:first-child{font-weight:700;color:var(--blue-dark);white-space:nowrap;}
+
+/* 소프트웨어 그리드 */
+.sw-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;}
+.sw-block{border-radius:12px;padding:16px;}
+.sw-block.app{background:#ECFDF5;border:2px solid #6EE7B7;}
+.sw-block.sys{background:var(--blue-mid);border:2px solid #93C5FD;}
+.sw-block-title{font-size:14px;font-weight:900;margin-bottom:7px;}
+.sw-block.app .sw-block-title{color:var(--green);}
+.sw-block.sys .sw-block-title{color:var(--blue);}
+.sw-block p{font-size:12.5px;color:#4B5563;margin-bottom:7px;}
+.tags-row{display:flex;flex-wrap:wrap;gap:5px;}
+.stag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600;}
+.stag.app{background:#D1FAE5;color:#065F46;}
+.stag.sys{background:#DBEAFE;color:#1E40AF;}
+
+/* 요약 박스 */
+.summary-box{background:linear-gradient(135deg,#1E3A5F,#2563EB);color:#fff;border-radius:14px;padding:20px 24px;margin-top:16px;}
+.summary-box h3{font-size:14px;font-weight:900;margin-bottom:10px;color:#BAE6FD;}
+.summary-box ul{list-style:none;}
+.summary-box li{font-size:13.5px;padding:4px 0 4px 20px;position:relative;color:#E0F2FE;}
+.summary-box li::before{content:'✓';position:absolute;left:0;color:#34D399;font-weight:700;}
+
+/* ========== 학습지 ========== */
+.activity{margin-bottom:22px;border:2px solid var(--border);border-radius:14px;overflow:hidden;}
+.act-header{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#F8FAFC;border-bottom:2px solid var(--border);}
+.act-num{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--orange);color:#fff;border-radius:50%;font-weight:900;font-size:14px;flex-shrink:0;}
+.act-header h2{font-size:15px;font-weight:900;color:var(--blue-dark);}
+.act-header p{font-size:12px;color:var(--gray);margin-top:1px;}
+.act-body{padding:18px 20px;}
+.fill-sentence{font-size:14.5px;line-height:2.2;color:#374151;background:#FAFAFA;border-radius:8px;padding:14px 18px;margin-bottom:10px;border:1.5px dashed #CBD5E0;}
+.blank{display:inline-block;min-width:90px;border-bottom:2px solid var(--blue);color:var(--blue);text-align:center;font-weight:700;padding:0 4px;}
+.chips-box{background:var(--yellow-light);border:2px dashed #F59E0B;border-radius:10px;padding:12px 16px;margin-bottom:14px;}
+.chips-label{font-size:11.5px;font-weight:700;color:#92400E;margin-bottom:7px;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{background:#fff;border:1.5px solid #F59E0B;border-radius:20px;padding:3px 13px;font-size:12.5px;font-weight:600;color:#78350F;cursor:pointer;transition:all 0.12s;user-select:none;font-family:'Noto Sans KR',sans-serif;}
+.chip:hover{background:var(--yellow-light);}
+.chip.used{opacity:0.3;text-decoration:line-through;}
+.classify-table{width:100%;border-collapse:collapse;}
+.classify-table th{padding:9px 12px;text-align:left;font-size:13px;font-weight:700;color:#fff;}
+.classify-table td{padding:0;border-bottom:1px solid var(--border);}
+.cat-name{padding:9px 12px;font-size:13px;font-weight:700;white-space:nowrap;}
+.drop-zone{min-height:40px;padding:7px 10px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+.drop-hint{font-size:12px;color:#9CA3AF;}
+.dropped-chip{padding:2px 11px;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;}
+.color-blue{background:var(--blue-light);color:#1E40AF;border:1.5px solid #93C5FD;}
+.color-green{background:var(--green-light);color:#14532D;border:1.5px solid #86EFAC;}
+.color-orange{background:var(--orange-light);color:#7C2D12;border:1.5px solid #FDBA74;}
+.color-red{background:var(--red-light);color:#7F1D1D;border:1.5px solid #FCA5A5;}
+.color-purple{background:var(--purple-light);color:#4C1D95;border:1.5px solid #C4B5FD;}
+.bg-blue{background:var(--blue);}
+.bg-green{background:var(--green);}
+.bg-orange{background:var(--orange);}
+.bg-red{background:#DC2626;}
+.bg-purple{background:var(--purple);}
+.bg-dark{background:#374151;}
+.comp-table{width:100%;border-collapse:collapse;font-size:13px;}
+.comp-table th{padding:10px 12px;font-weight:700;color:#fff;text-align:center;}
+.comp-table td{padding:9px 12px;border-bottom:1px solid var(--border);text-align:center;}
+.comp-table td:first-child{font-weight:700;color:var(--blue-dark);background:#F8FAFC;text-align:left;}
+.comp-table input[type=text]{width:100%;border:none;border-bottom:2px solid var(--border);background:transparent;padding:3px 4px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:#1F2937;outline:none;}
+.comp-table input[type=text]:focus{border-color:var(--blue);}
+.write-area{width:100%;border:2px solid var(--border);border-radius:8px;padding:10px;font-family:'Noto Sans KR',sans-serif;font-size:13.5px;color:#1F2937;resize:vertical;min-height:70px;outline:none;margin-top:7px;}
+.write-area:focus{border-color:var(--blue);}
+.tip-box{background:var(--blue-light);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:9px 13px;font-size:12px;color:#1E40AF;margin-top:10px;}
+.device-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.device-table th{background:#374151;color:#fff;padding:9px 12px;text-align:left;font-weight:700;}
+.device-table td{padding:9px 12px;border-bottom:1px solid var(--border);}
+.device-table td:first-child{font-weight:700;color:var(--blue-dark);background:#F8FAFC;width:36%;}
+.device-table input[type=text]{width:100%;border:none;border-bottom:2px solid var(--border);background:transparent;padding:3px 4px;font-family:'Noto Sans KR',sans-serif;font-size:13.5px;outline:none;}
+.device-table input[type=text]:focus{border-color:var(--blue);}
+
+/* ========== 퀴즈 ========== */
+.quiz-header-bar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#1E3A5F,var(--purple));border-radius:14px;padding:18px 24px;margin-bottom:20px;}
+.qh-left h2{font-size:18px;font-weight:900;color:#fff;}
+.qh-left p{font-size:12px;color:#C4B5FD;margin-top:3px;}
+.score-box{background:rgba(255,255,255,0.15);border-radius:10px;padding:12px 20px;text-align:center;}
+.score-num{font-size:32px;font-weight:900;color:#fff;line-height:1;}
+.score-num span{font-size:15px;color:#C4B5FD;}
+.score-label{font-size:11px;color:#C4B5FD;margin-top:2px;}
+.sec-header{display:flex;align-items:center;gap:10px;background:#F8FAFC;border:2px solid var(--border);border-radius:10px;padding:11px 16px;margin-bottom:16px;margin-top:24px;}
+.sec-badge{font-size:13px;font-weight:900;color:#fff;padding:3px 11px;border-radius:20px;flex-shrink:0;}
+.sec-header h3{font-size:14px;font-weight:900;color:var(--blue-dark);}
+.sec-header p{font-size:12px;color:var(--gray);}
+.qblock{margin-bottom:18px;border:1.5px solid var(--border);border-radius:12px;overflow:hidden;transition:box-shadow 0.2s;}
+.qblock:hover{box-shadow:0 2px 10px rgba(37,99,235,0.08);}
+.qblock.correct{border-color:#86EFAC;}
+.qblock.wrong{border-color:#FCA5A5;}
+.q-header{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;background:#FAFAFA;border-bottom:1px solid var(--border);}
+.q-num{display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--blue);color:#fff;border-radius:50%;font-size:12px;font-weight:900;flex-shrink:0;margin-top:1px;}
+.q-text{font-size:14.5px;font-weight:600;line-height:1.5;flex:1;}
+.q-pts{font-size:11.5px;font-weight:700;color:var(--purple);background:var(--purple-light);padding:2px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+.q-body{padding:13px 16px;}
+.ox-options{display:flex;gap:10px;margin-top:4px;}
+.ox-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px;border:2px solid var(--border);border-radius:10px;cursor:pointer;font-size:17px;font-weight:900;transition:all 0.12s;background:#fff;color:var(--gray);font-family:'Noto Sans KR',sans-serif;}
+.ox-btn:hover{background:var(--blue-mid);border-color:#93C5FD;color:var(--blue);}
+.ox-btn.sel-O{background:var(--green-light);border-color:#4ADE80;color:var(--green);}
+.ox-btn.sel-X{background:var(--red-light);border-color:#F87171;color:#DC2626;}
+.ox-reason{margin-top:9px;width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 11px;font-family:'Noto Sans KR',sans-serif;font-size:13px;outline:none;resize:none;min-height:46px;}
+.ox-reason:focus{border-color:var(--blue);}
+.choices{display:flex;flex-direction:column;gap:7px;margin-top:4px;}
+.choice-item{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.12s;background:#fff;}
+.choice-item:hover{background:var(--blue-mid);border-color:#93C5FD;}
+.choice-item.selected{background:var(--blue-light);border-color:var(--blue);}
+.choice-item.correct-answer{background:var(--green-light);border-color:#4ADE80;}
+.choice-item.wrong-answer{background:var(--red-light);border-color:#F87171;}
+.choice-num{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border:1.5px solid var(--border);border-radius:50%;font-size:12px;font-weight:700;flex-shrink:0;transition:all 0.12s;}
+.choice-item.selected .choice-num{background:var(--blue);color:#fff;border-color:var(--blue);}
+.choice-text{font-size:13.5px;}
+.essay-area{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:11px;font-family:'Noto Sans KR',sans-serif;font-size:13.5px;outline:none;resize:vertical;min-height:80px;}
+.essay-area:focus{border-color:var(--blue);}
+.rubric{background:#F8FAFC;border-left:3px solid var(--gray);border-radius:0 6px 6px 0;padding:7px 11px;font-size:12px;color:var(--gray);margin-top:7px;}
+.rubric strong{color:var(--blue-dark);}
+.fb-box{display:none;margin-top:9px;padding:9px 13px;border-radius:8px;font-size:13px;}
+.fb-box.correct{background:var(--green-light);color:#14532D;display:flex;align-items:flex-start;gap:6px;}
+.fb-box.wrong{background:var(--red-light);color:#7F1D1D;display:flex;align-items:flex-start;gap:6px;}
+.submit-area{text-align:center;margin:24px 0 8px;}
+.submit-btn{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border:none;border-radius:50px;padding:13px 44px;font-size:15px;font-weight:900;cursor:pointer;font-family:'Noto Sans KR',sans-serif;box-shadow:0 4px 14px rgba(37,99,235,0.3);transition:all 0.2s;}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(37,99,235,0.4);}
+.result-panel{display:none;background:var(--green-light);border:2px solid #4ADE80;border-radius:14px;padding:22px;text-align:center;margin-top:20px;}
+.result-panel.show{display:block;}
+.res-score{font-size:44px;font-weight:900;color:var(--green);line-height:1;margin-bottom:6px;}
+.res-score span{font-size:20px;color:var(--green);}
+.res-msg{font-size:15px;font-weight:700;color:#14532D;margin-bottom:4px;}
+.res-sub{font-size:13px;color:#166534;}
+.res-detail{display:flex;justify-content:center;gap:16px;margin-top:14px;flex-wrap:wrap;}
+.rd-item{text-align:center;padding:9px 18px;border-radius:10px;background:#fff;border:1.5px solid #86EFAC;}
+.rd-num{font-size:20px;font-weight:900;color:var(--green);}
+.rd-label{font-size:11.5px;color:var(--gray);}
+
+/* 반응형 */
+@media(max-width:640px){
+  .card{padding:20px 16px;}
+  .card-grid{grid-template-columns:1fr;}
+  .vs-box{grid-template-columns:1fr auto 1fr;}
+  .sw-grid{grid-template-columns:1fr;}
+  .site-header{padding:22px 20px;}
+  .site-header h1{font-size:20px;}
+  .tabs{gap:4px;}
+  .tab-btn{font-size:12px;padding:9px 4px;}
+  .tab-icon{display:none;}
+}
+@media print{body{background:#fff;}.wrapper{padding:0;}.tabs{display:none;}.panel{display:block!important;}}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- 사이트 헤더 -->
+  <div class="site-header">
+    <div class="header-badge">중학교 정보 · IV단원</div>
+    <h1>컴퓨팅 시스템의 구성과 작동</h1>
+    <p>개념 정리 · 학습 활동 · 형성평가가 한 페이지에!</p>
+    <div class="progress-row">
+      <div class="prog-item" onclick="switchTab('summary')">
+        <span class="prog-dot active"></span>
+        <span class="prog-label">📖 개념 정리</span>
+      </div>
+      <div class="prog-item" onclick="switchTab('worksheet')">
+        <span class="prog-dot todo"></span>
+        <span class="prog-label">✏️ 학습 활동지</span>
+      </div>
+      <div class="prog-item" onclick="switchTab('quiz')">
+        <span class="prog-dot todo"></span>
+        <span class="prog-label">📝 형성평가</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 탭 -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-summary" onclick="switchTab('summary')">
+      <span class="tab-icon">📖</span> 개념 정리
+    </button>
+    <button class="tab-btn" id="tab-worksheet" onclick="switchTab('worksheet')">
+      <span class="tab-icon">✏️</span> 학습 활동지
+    </button>
+    <button class="tab-btn" id="tab-quiz" onclick="switchTab('quiz')">
+      <span class="tab-icon">📝</span> 형성평가
+    </button>
+  </div>
+
+  <!-- ============================
+       패널 1: 개념 정리
+  ============================= -->
+  <div class="panel active" id="panel-summary">
+
+    <div class="card">
+      <div class="section-title"><span class="sec-num">1</span> 컴퓨팅 시스템이란?</div>
+      <div class="def-box"><strong>컴퓨팅</strong>: 우리가 수행하고자 하는 일을 컴퓨터를 이용하여 처리하는 과정</div>
+      <div class="def-box"><strong>컴퓨팅 시스템</strong>: 사용자가 원하는 일을 할 수 있도록 구성된 <strong>하드웨어</strong>와 <strong>소프트웨어</strong>의 모음</div>
+      <p class="body indent">→ 인터넷과 연결되어 사람과 사물 간 정보를 주고받으며 생활을 편리하게 만들어 줌</p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="sec-num">2</span> 하드웨어(Hardware)</div>
+      <p class="body" style="margin-bottom:14px;">컴퓨터를 구성하는 물리적 장치들의 모음 — 다섯 가지로 구분</p>
+      <div class="card-grid">
+        <div class="info-card blue"><div class="ic-icon">🧠</div><div class="ic-label">처리 장치</div><div class="ic-desc">데이터를 연산·제어하는 장치</div><div class="ic-ex">예) CPU, GPU</div></div>
+        <div class="info-card green"><div class="ic-icon">💾</div><div class="ic-label">기억 장치</div><div class="ic-desc">데이터와 프로그램을 저장하는 장치</div><div class="ic-ex">예) RAM, HDD, SSD</div></div>
+        <div class="info-card yellow"><div class="ic-icon">⌨️</div><div class="ic-label">입력 장치</div><div class="ic-desc">외부 자료를 디지털 신호로 변환하여 전달</div><div class="ic-ex">예) 키보드, 마우스, 웹캠, 마이크</div></div>
+        <div class="info-card red"><div class="ic-icon">🖥️</div><div class="ic-label">출력 장치</div><div class="ic-desc">처리 결과를 사용자가 확인할 수 있게 표현</div><div class="ic-ex">예) 모니터, 프린터, 스피커</div></div>
+      </div>
+      <div class="info-card purple"><div class="ic-icon">📡</div><div class="ic-label">통신 장치</div><div class="ic-desc">유선 또는 무선으로 다른 장치와 데이터를 주고받는 장치</div><div class="ic-ex">예) 랜카드, 유무선 공유기, 블루투스, NFC</div></div>
+
+      <div class="sub-title" style="margin-top:20px;">처리 장치 심화: CPU vs GPU</div>
+      <div class="vs-box">
+        <div class="vs-card cpu">
+          <div class="vs-label cpu">CPU</div>
+          <div class="vs-nick">컴퓨터의 두뇌 / 만능 해결사</div>
+          <div class="vs-row">코어 수: 8 ~ 32개</div>
+          <div class="vs-row">복잡한 순서 처리에 강함</div>
+          <div class="vs-row">프로그램 실행, 시스템 제어</div>
+        </div>
+        <div class="vs-sep">VS</div>
+        <div class="vs-card gpu">
+          <div class="vs-label gpu">GPU</div>
+          <div class="vs-nick">그래픽 처리 / 병렬 연산 괴물</div>
+          <div class="vs-row">코어 수: 수천 ~ 수만 개</div>
+          <div class="vs-row">단순 반복 병렬 처리에 강함</div>
+          <div class="vs-row">그래픽, AI 연산, 영상 출력</div>
+        </div>
+      </div>
+
+      <div class="sub-title">기억 장치 비교</div>
+      <table class="ctable">
+        <tr><th>장치</th><th>역할</th><th>특징</th></tr>
+        <tr><td>RAM</td><td>임시 데이터 저장 (주기억)</td><td>전원 끄면 사라짐 / 속도 빠름</td></tr>
+        <tr><td>HDD</td><td>영구 데이터 저장 (보조기억)</td><td>자기 디스크 방식 / 대용량·저렴</td></tr>
+        <tr><td>SSD</td><td>영구 데이터 저장 (보조기억)</td><td>반도체 방식 / 읽고 쓰는 속도 빠름</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="sec-num">3</span> 소프트웨어(Software)</div>
+      <div class="def-box">하드웨어를 활용하여 정보를 처리하고 문제를 해결하는 <strong>컴퓨터 프로그램들의 모음</strong></div>
+      <div class="sw-grid">
+        <div class="sw-block app">
+          <div class="sw-block-title">📱 응용 소프트웨어</div>
+          <p>사용자가 특정 목적에 따라 작업할 수 있도록 도와주는 소프트웨어</p>
+          <div class="tags-row"><span class="stag app">한글(HWP)</span><span class="stag app">포토샵</span><span class="stag app">게임</span><span class="stag app">Chrome</span><span class="stag app">유튜브</span></div>
+        </div>
+        <div class="sw-block sys">
+          <div class="sw-block-title">⚙️ 시스템 소프트웨어</div>
+          <p>하드웨어와 응용 소프트웨어를 연결·관리하는 소프트웨어</p>
+          <div class="tags-row"><span class="stag sys">Windows</span><span class="stag sys">macOS</span><span class="stag sys">Android</span><span class="stag sys">드라이버</span><span class="stag sys">펌웨어</span></div>
+        </div>
+      </div>
+      <div class="summary-box" style="margin-top:18px;">
+        <h3>🔑 핵심 정리</h3>
+        <ul>
+          <li>컴퓨팅 시스템 = 하드웨어 + 소프트웨어</li>
+          <li>하드웨어 = 처리 · 기억 · 입력 · 출력 · 통신 장치</li>
+          <li>CPU는 복잡한 명령 처리, GPU는 대량 병렬 연산에 특화</li>
+          <li>RAM은 임시 저장(휘발성), SSD/HDD는 영구 저장(비휘발성)</li>
+          <li>소프트웨어 = 응용 소프트웨어 + 시스템 소프트웨어</li>
+        </ul>
+      </div>
+    </div>
+
+  </div><!-- /panel-summary -->
+
+  <!-- ============================
+       패널 2: 학습 활동지
+  ============================= -->
+  <div class="panel" id="panel-worksheet">
+
+    <!-- 활동1 -->
+    <div class="activity">
+      <div class="act-header">
+        <div class="act-num">1</div>
+        <div><h2>컴퓨팅 시스템 정의 완성하기</h2><p>빈칸에 알맞은 말을 써서 완성하세요.</p></div>
+      </div>
+      <div class="act-body">
+        <div class="fill-sentence"><strong>컴퓨팅</strong>이란 우리가 수행하고자 하는 일을 <span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>를/을 이용하여 처리하는 과정을 말한다.</div>
+        <div class="fill-sentence"><strong>컴퓨팅 시스템</strong>은 사용자가 원하는 일을 할 수 있도록 구성된 <span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>와/과 <span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>의 모음이다.</div>
+        <div class="fill-sentence">컴퓨팅 시스템은 <span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>과/와 연결되어 사람과 사물 간의 정보를 주고받는다.</div>
+      </div>
+    </div>
+
+    <!-- 활동2 -->
+    <div class="activity">
+      <div class="act-header">
+        <div class="act-num">2</div>
+        <div><h2>하드웨어 분류하기</h2><p>아래 장치를 클릭하여 올바른 칸에 배치하세요.</p></div>
+      </div>
+      <div class="act-body">
+        <div class="chips-box">
+          <div class="chips-label">📦 분류할 장치들</div>
+          <div class="chips" id="chipPool">
+            <span class="chip" onclick="assignChip(this,'처리')">CPU</span>
+            <span class="chip" onclick="assignChip(this,'처리')">GPU</span>
+            <span class="chip" onclick="assignChip(this,'기억')">RAM</span>
+            <span class="chip" onclick="assignChip(this,'기억')">SSD</span>
+            <span class="chip" onclick="assignChip(this,'기억')">HDD</span>
+            <span class="chip" onclick="assignChip(this,'입력')">키보드</span>
+            <span class="chip" onclick="assignChip(this,'입력')">마우스</span>
+            <span class="chip" onclick="assignChip(this,'입력')">웹캠</span>
+            <span class="chip" onclick="assignChip(this,'입력')">마이크</span>
+            <span class="chip" onclick="assignChip(this,'출력')">모니터</span>
+            <span class="chip" onclick="assignChip(this,'출력')">프린터</span>
+            <span class="chip" onclick="assignChip(this,'출력')">스피커</span>
+            <span class="chip" onclick="assignChip(this,'통신')">랜카드</span>
+            <span class="chip" onclick="assignChip(this,'통신')">블루투스</span>
+            <span class="chip" onclick="assignChip(this,'통신')">NFC</span>
+          </div>
+        </div>
+        <table class="classify-table">
+          <tr><th class="bg-blue" style="width:28%">장치 종류</th><th class="bg-blue">배치된 장치</th></tr>
+          <tr><td class="cat-name" style="background:#EFF6FF;color:#1D4ED8;">🧠 처리 장치</td><td><div class="drop-zone color-blue" id="zone-처리"><span class="drop-hint">클릭해서 배치</span></div></td></tr>
+          <tr><td class="cat-name" style="background:#F0FFF4;color:#166534;">💾 기억 장치</td><td><div class="drop-zone color-green" id="zone-기억"><span class="drop-hint">클릭해서 배치</span></div></td></tr>
+          <tr><td class="cat-name" style="background:#FFF7ED;color:#9A3412;">⌨️ 입력 장치</td><td><div class="drop-zone color-orange" id="zone-입력"><span class="drop-hint">클릭해서 배치</span></div></td></tr>
+          <tr><td class="cat-name" style="background:#FFF1F2;color:#9F1239;">🖥️ 출력 장치</td><td><div class="drop-zone color-red" id="zone-출력"><span class="drop-hint">클릭해서 배치</span></div></td></tr>
+          <tr><td class="cat-name" style="background:#FAF5FF;color:#6D28D9;">📡 통신 장치</td><td><div class="drop-zone color-purple" id="zone-통신"><span class="drop-hint">클릭해서 배치</span></div></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 활동3 -->
+    <div class="activity">
+      <div class="act-header">
+        <div class="act-num">3</div>
+        <div><h2>CPU vs GPU 비교표 완성하기</h2><p>수업 내용을 떠올리며 표를 완성하세요.</p></div>
+      </div>
+      <div class="act-body">
+        <table class="comp-table">
+          <tr><th class="bg-dark" style="text-align:left;width:26%">비교 항목</th><th class="bg-blue">CPU</th><th style="background:#16A34A;">GPU</th></tr>
+          <tr><td>별명 / 역할</td><td style="background:#EFF6FF;"><input type="text" placeholder="예: 컴퓨터의 두뇌"></td><td style="background:#F0FFF4;"><input type="text" placeholder="예: 그래픽 처리기"></td></tr>
+          <tr><td>코어 수</td><td style="background:#EFF6FF;"><input type="text" placeholder="개 정도"></td><td style="background:#F0FFF4;"><input type="text" placeholder="개 정도"></td></tr>
+          <tr><td>잘하는 일</td><td style="background:#EFF6FF;"><input type="text" placeholder="어떤 처리에 강한가요?"></td><td style="background:#F0FFF4;"><input type="text" placeholder="어떤 처리에 강한가요?"></td></tr>
+          <tr><td>요즘 활용 분야</td><td style="background:#EFF6FF;"><input type="text" placeholder=""></td><td style="background:#F0FFF4;"><input type="text" placeholder="예: AI 학습, 그래픽"></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 활동4 -->
+    <div class="activity">
+      <div class="act-header">
+        <div class="act-num">4</div>
+        <div><h2>소프트웨어 분류하기</h2><p>아래 소프트웨어를 올바른 칸에 배치하세요.</p></div>
+      </div>
+      <div class="act-body">
+        <div class="chips-box">
+          <div class="chips-label">📦 분류할 소프트웨어</div>
+          <div class="chips" id="swPool">
+            <span class="chip" onclick="assignSW(this,'응용')">한글(HWP)</span>
+            <span class="chip" onclick="assignSW(this,'시스템')">Windows</span>
+            <span class="chip" onclick="assignSW(this,'응용')">포토샵</span>
+            <span class="chip" onclick="assignSW(this,'시스템')">프린터 드라이버</span>
+            <span class="chip" onclick="assignSW(this,'응용')">Chrome</span>
+            <span class="chip" onclick="assignSW(this,'시스템')">Android</span>
+          </div>
+        </div>
+        <table class="classify-table">
+          <tr><th class="bg-green" style="width:32%">종류</th><th class="bg-green">해당 소프트웨어</th></tr>
+          <tr><td class="cat-name" style="background:#F0FFF4;color:#14532D;">📱 응용 소프트웨어</td><td><div class="drop-zone color-green" id="swzone-응용"><span class="drop-hint">클릭해서 배치</span></div></td></tr>
+          <tr><td class="cat-name" style="background:#EFF6FF;color:#1E40AF;">⚙️ 시스템 소프트웨어</td><td><div class="drop-zone color-blue" id="swzone-시스템"><span class="drop-hint">클릭해서 배치</span></div></td></tr>
+        </table>
+        <div style="margin-top:13px;">
+          <p style="font-size:13.5px;font-weight:700;color:#374151;margin-bottom:5px;">✏️ 두 소프트웨어의 차이점을 한 문장으로 써보세요:</p>
+          <textarea class="write-area" placeholder="응용 소프트웨어는 ... / 시스템 소프트웨어는 ..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 활동5 -->
+    <div class="activity">
+      <div class="act-header">
+        <div class="act-num">5</div>
+        <div><h2>내 기기 정보 확인하기</h2><p>내 컴퓨터 또는 스마트폰의 정보를 직접 확인하고 작성하세요.</p></div>
+      </div>
+      <div class="act-body">
+        <table class="device-table">
+          <tr><th>확인 항목</th><th>내 기기 정보</th></tr>
+          <tr><td>기기 종류</td><td><input type="text" placeholder="예) 노트북, 스마트폰, 태블릿"></td></tr>
+          <tr><td>운영 체제(OS)</td><td><input type="text" placeholder="예) Windows 11, Android 14, iOS 17"></td></tr>
+          <tr><td>CPU 모델명</td><td><input type="text" placeholder="예) Intel Core i5, Apple M2"></td></tr>
+          <tr><td>RAM 용량</td><td><input type="text" placeholder="예) 8GB, 16GB"></td></tr>
+          <tr><td>저장 장치 용량</td><td><input type="text" placeholder="예) SSD 256GB, 내장 128GB"></td></tr>
+        </table>
+        <div class="tip-box" style="margin-top:12px;">💡 <strong>확인 방법</strong> &nbsp;|&nbsp; Windows: 내 PC 우클릭 → 속성 &nbsp;|&nbsp; Mac: 애플 메뉴 → 이 Mac에 관하여 &nbsp;|&nbsp; Android: 설정 → 기기 정보</div>
+      </div>
+    </div>
+
+  </div><!-- /panel-worksheet -->
+
+  <!-- ============================
+       패널 3: 형성평가
+  ============================= -->
+  <div class="panel" id="panel-quiz">
+
+    <div class="quiz-header-bar">
+      <div class="qh-left">
+        <h2>형성평가</h2>
+        <p>컴퓨팅 시스템의 구성과 작동 · 25점 만점</p>
+      </div>
+      <div class="score-box">
+        <div class="score-num" id="liveScore">0<span>/25</span></div>
+        <div class="score-label">현재 점수</div>
+      </div>
+    </div>
+
+    <!-- A. OX -->
+    <div class="sec-header"><span class="sec-badge" style="background:#16A34A;">A</span><div><h3>O / X 퀴즈</h3><p>각 2점 × 5 = 10점</p></div></div>
+
+    <div class="qblock" id="q1">
+      <div class="q-header"><div class="q-num">1</div><div class="q-text">CPU는 컴퓨팅 시스템의 두뇌 역할을 하며, 주기억 장치에 저장된 프로그램을 실행한다.</div><div class="q-pts">2점</div></div>
+      <div class="q-body">
+        <div class="ox-options"><button class="ox-btn" onclick="selectOX(1,'O',this)">⭕ O</button><button class="ox-btn" onclick="selectOX(1,'X',this)">❌ X</button></div>
+        <textarea class="ox-reason" placeholder="이유를 써보세요..."></textarea>
+        <div class="fb-box" id="fb1"></div>
+      </div>
+    </div>
+    <div class="qblock" id="q2">
+      <div class="q-header"><div class="q-num">2</div><div class="q-text">GPU는 디지털 데이터를 영상 신호로 바꾸어 모니터로 전송하는 역할을 한다.</div><div class="q-pts">2점</div></div>
+      <div class="q-body">
+        <div class="ox-options"><button class="ox-btn" onclick="selectOX(2,'O',this)">⭕ O</button><button class="ox-btn" onclick="selectOX(2,'X',this)">❌ X</button></div>
+        <textarea class="ox-reason" placeholder="이유를 써보세요..."></textarea>
+        <div class="fb-box" id="fb2"></div>
+      </div>
+    </div>
+    <div class="qblock" id="q3">
+      <div class="q-header"><div class="q-num">3</div><div class="q-text">RAM은 전원이 꺼져도 저장된 데이터가 사라지지 않는다.</div><div class="q-pts">2점</div></div>
+      <div class="q-body">
+        <div class="ox-options"><button class="ox-btn" onclick="selectOX(3,'O',this)">⭕ O</button><button class="ox-btn" onclick="selectOX(3,'X',this)">❌ X</button></div>
+        <textarea class="ox-reason" placeholder="이유를 써보세요..."></textarea>
+        <div class="fb-box" id="fb3"></div>
+      </div>
+    </div>
+    <div class="qblock" id="q4">
+      <div class="q-header"><div class="q-num">4</div><div class="q-text">운영 체제(OS)는 응용 소프트웨어의 한 종류이다.</div><div class="q-pts">2점</div></div>
+      <div class="q-body">
+        <div class="ox-options"><button class="ox-btn" onclick="selectOX(4,'O',this)">⭕ O</button><button class="ox-btn" onclick="selectOX(4,'X',this)">❌ X</button></div>
+        <textarea class="ox-reason" placeholder="이유를 써보세요..."></textarea>
+        <div class="fb-box" id="fb4"></div>
+      </div>
+    </div>
+    <div class="qblock" id="q5">
+      <div class="q-header"><div class="q-num">5</div><div class="q-text">SSD는 반도체를 내장하고 있어 HDD보다 읽고 쓰는 속도가 빠르다.</div><div class="q-pts">2점</div></div>
+      <div class="q-body">
+        <div class="ox-options"><button class="ox-btn" onclick="selectOX(5,'O',this)">⭕ O</button><button class="ox-btn" onclick="selectOX(5,'X',this)">❌ X</button></div>
+        <textarea class="ox-reason" placeholder="이유를 써보세요..."></textarea>
+        <div class="fb-box" id="fb5"></div>
+      </div>
+    </div>
+
+    <!-- B. 객관식 -->
+    <div class="sec-header"><span class="sec-badge" style="background:var(--blue);">B</span><div><h3>객관식</h3><p>각 3점 × 3 = 9점</p></div></div>
+
+    <div class="qblock" id="q6">
+      <div class="q-header"><div class="q-num">6</div><div class="q-text">다음 중 <strong>출력 장치</strong>에 해당하는 것을 모두 고르세요.</div><div class="q-pts">3점</div></div>
+      <div class="q-body">
+        <div class="choices" id="choices6">
+          <div class="choice-item" onclick="toggleChoice(6,1,this)"><span class="choice-num">①</span><span class="choice-text">CPU</span></div>
+          <div class="choice-item" onclick="toggleChoice(6,2,this)"><span class="choice-num">②</span><span class="choice-text">모니터</span></div>
+          <div class="choice-item" onclick="toggleChoice(6,3,this)"><span class="choice-num">③</span><span class="choice-text">키보드</span></div>
+          <div class="choice-item" onclick="toggleChoice(6,4,this)"><span class="choice-num">④</span><span class="choice-text">스피커</span></div>
+          <div class="choice-item" onclick="toggleChoice(6,5,this)"><span class="choice-num">⑤</span><span class="choice-text">프린터</span></div>
+        </div>
+        <div class="fb-box" id="fb6"></div>
+      </div>
+    </div>
+    <div class="qblock" id="q7">
+      <div class="q-header"><div class="q-num">7</div><div class="q-text">다음 중 <strong>시스템 소프트웨어</strong>에 해당하지 않는 것은?</div><div class="q-pts">3점</div></div>
+      <div class="q-body">
+        <div class="choices" id="choices7">
+          <div class="choice-item" onclick="selectChoice(7,1,this)"><span class="choice-num">①</span><span class="choice-text">Windows</span></div>
+          <div class="choice-item" onclick="selectChoice(7,2,this)"><span class="choice-num">②</span><span class="choice-text">macOS</span></div>
+          <div class="choice-item" onclick="selectChoice(7,3,this)"><span class="choice-num">③</span><span class="choice-text">프린터 드라이버</span></div>
+          <div class="choice-item" onclick="selectChoice(7,4,this)"><span class="choice-num">④</span><span class="choice-text">한글(HWP)</span></div>
+          <div class="choice-item" onclick="selectChoice(7,5,this)"><span class="choice-num">⑤</span><span class="choice-text">Android</span></div>
+        </div>
+        <div class="fb-box" id="fb7"></div>
+      </div>
+    </div>
+    <div class="qblock" id="q8">
+      <div class="q-header"><div class="q-num">8</div><div class="q-text">GPU에 대한 설명으로 옳은 것은?</div><div class="q-pts">3점</div></div>
+      <div class="q-body">
+        <div class="choices" id="choices8">
+          <div class="choice-item" onclick="selectChoice(8,1,this)"><span class="choice-num">①</span><span class="choice-text">복잡한 순서 처리에 특화된 장치이다.</span></div>
+          <div class="choice-item" onclick="selectChoice(8,2,this)"><span class="choice-num">②</span><span class="choice-text">코어 수가 CPU보다 훨씬 적다.</span></div>
+          <div class="choice-item" onclick="selectChoice(8,3,this)"><span class="choice-num">③</span><span class="choice-text">그래픽 처리 및 병렬 연산에 특화되어 있다.</span></div>
+          <div class="choice-item" onclick="selectChoice(8,4,this)"><span class="choice-num">④</span><span class="choice-text">주기억 장치에 해당한다.</span></div>
+          <div class="choice-item" onclick="selectChoice(8,5,this)"><span class="choice-num">⑤</span><span class="choice-text">운영 체제를 직접 실행한다.</span></div>
+        </div>
+        <div class="fb-box" id="fb8"></div>
+      </div>
+    </div>
+
+    <!-- C. 서술형 -->
+    <div class="sec-header"><span class="sec-badge" style="background:var(--purple);">C</span><div><h3>서술형</h3><p>각 3점 × 2 = 6점 (선생님 채점)</p></div></div>
+
+    <div class="qblock" id="q9">
+      <div class="q-header"><div class="q-num">9</div><div class="q-text">CPU와 GPU의 차이점을 <strong>코어 수</strong>와 <strong>처리 방식</strong>을 포함하여 설명하세요.</div><div class="q-pts">3점</div></div>
+      <div class="q-body">
+        <textarea class="essay-area" placeholder="CPU는 ... (코어 수, 처리 방식 포함)&#10;GPU는 ... (코어 수, 처리 방식 포함)"></textarea>
+        <div class="rubric"><strong>채점 기준:</strong> CPU(코어 적음, 복잡한 순서 처리) + GPU(코어 많음, 병렬 처리) 모두 언급 시 3점</div>
+      </div>
+    </div>
+    <div class="qblock" id="q10">
+      <div class="q-header"><div class="q-num">10</div><div class="q-text">응용 소프트웨어와 시스템 소프트웨어의 차이점을 <strong>예시를 들어</strong> 설명하세요.</div><div class="q-pts">3점</div></div>
+      <div class="q-body">
+        <textarea class="essay-area" placeholder="응용 소프트웨어는 ... (예: ...)&#10;시스템 소프트웨어는 ... (예: ...)"></textarea>
+        <div class="rubric"><strong>채점 기준:</strong> 응용(사용자 작업 목적 + 예시)·시스템(환경 제공·관리 + 예시) 각각 올바르게 설명 시 3점</div>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button class="submit-btn" onclick="submitQuiz()">📊 객관식 채점하기</button>
+    </div>
+
+    <div class="result-panel" id="resultPanel">
+      <div class="res-score" id="resScore">0<span>/19점</span></div>
+      <div class="res-msg" id="resMsg"></div>
+      <div class="res-sub">서술형(6점)은 선생님이 채점합니다.</div>
+      <div class="res-detail">
+        <div class="rd-item"><div class="rd-num" id="rdOX">0</div><div class="rd-label">OX / 10점</div></div>
+        <div class="rd-item"><div class="rd-num" id="rdMC">0</div><div class="rd-label">객관식 / 9점</div></div>
+        <div class="rd-item"><div class="rd-num">6</div><div class="rd-label">서술형 / 6점</div></div>
+      </div>
+    </div>
+
+  </div><!-- /panel-quiz -->
+
+</div><!-- /wrapper -->
+
+<script>
+/* 탭 전환 */
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+  document.querySelectorAll('.prog-dot').forEach((d,i) => {
+    const tabs = ['summary','worksheet','quiz'];
+    d.className = 'prog-dot ' + (tabs[i]===id ? 'active' : 'todo');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* 하드웨어 분류 */
+const zoneColors = {'처리':'color-blue','기억':'color-green','입력':'color-orange','출력':'color-red','통신':'color-purple','응용':'color-green','시스템':'color-blue'};
+function placeChip(chip, zoneId, colorClass) {
+  const zone = document.getElementById(zoneId);
+  const hint = zone.querySelector('.drop-hint');
+  if(hint) hint.remove();
+  chip.classList.add('used');
+  const d = document.createElement('span');
+  d.className = 'dropped-chip '+colorClass;
+  d.textContent = chip.textContent;
+  d.title = '클릭하면 제거';
+  d.onclick = function(){
+    chip.classList.remove('used');
+    d.remove();
+    if(!zone.querySelectorAll('.dropped-chip').length){
+      const h=document.createElement('span'); h.className='drop-hint'; h.textContent='클릭해서 배치'; zone.appendChild(h);
+    }
+  };
+  zone.appendChild(d);
+}
+function assignChip(chip, zone) { if(chip.classList.contains('used')) return; placeChip(chip,'zone-'+zone,zoneColors[zone]); }
+function assignSW(chip, zone)   { if(chip.classList.contains('used')) return; placeChip(chip,'swzone-'+zone,zoneColors[zone]); }
+
+/* 퀴즈 */
+const oxAnswers = {1:'O',2:'O',3:'X',4:'X',5:'O'};
+const oxExplain = {
+  1:'CPU는 컴퓨팅 시스템의 두뇌로, 프로그램을 실행하는 중앙 처리 장치입니다.',
+  2:'GPU는 디지털 데이터를 영상 신호로 변환하여 모니터로 전송하는 그래픽 처리 장치입니다.',
+  3:'RAM은 전원이 꺼지면 데이터가 사라지는 휘발성 메모리입니다.',
+  4:'OS는 시스템 소프트웨어입니다. 응용 소프트웨어의 실행 환경을 제공합니다.',
+  5:'SSD는 반도체 방식으로 HDD보다 읽기/쓰기 속도가 빠릅니다.'
+};
+const mcAnswers = {6:[2,4,5],7:[4],8:[3]};
+const mcExplain = {
+  6:'정답: ②모니터, ④스피커, ⑤프린터 — CPU는 처리 장치, 키보드는 입력 장치입니다.',
+  7:'정답: ④한글(HWP) — 한글은 사용자 작업을 위한 응용 소프트웨어입니다.',
+  8:'정답: ③ — GPU는 수천~수만 개의 코어로 병렬 연산에 특화되어 있습니다.'
+};
+const userOX={}, userMC={};
+
+function selectOX(q,v,btn){
+  btn.parentElement.querySelectorAll('.ox-btn').forEach(b=>b.className='ox-btn');
+  btn.classList.add('sel-'+v);
+  userOX[q]=v; updateScore();
+}
+function toggleChoice(q,idx,item){
+  if(!userMC[q]) userMC[q]=[];
+  if(item.classList.contains('selected')){ item.classList.remove('selected'); userMC[q]=userMC[q].filter(i=>i!==idx); }
+  else { item.classList.add('selected'); userMC[q].push(idx); }
+  updateScore();
+}
+function selectChoice(q,idx,item){
+  item.parentElement.querySelectorAll('.choice-item').forEach(i=>i.classList.remove('selected'));
+  item.classList.add('selected'); userMC[q]=[idx]; updateScore();
+}
+function updateScore(){
+  let s=0;
+  for(const q in userOX) if(userOX[q]===oxAnswers[q]) s+=2;
+  for(const q in userMC){ const a=mcAnswers[q],u=userMC[q]||[]; if(a.length===u.length&&a.every(x=>u.includes(x))) s+=3; }
+  document.getElementById('liveScore').innerHTML=s+'<span>/25</span>';
+}
+function submitQuiz(){
+  let ox=0,mc=0;
+  for(let q=1;q<=5;q++){
+    const fb=document.getElementById('fb'+q), block=document.getElementById('q'+q);
+    if(userOX[q]===oxAnswers[q]){ ox+=2; block.classList.add('correct'); fb.className='fb-box correct'; fb.innerHTML='✅ 정답! '+oxExplain[q]; }
+    else { block.classList.add('wrong'); fb.className='fb-box wrong'; fb.innerHTML='❌ 정답: <strong>'+oxAnswers[q]+'</strong> | '+oxExplain[q]; }
+  }
+  for(let q=6;q<=8;q++){
+    const fb=document.getElementById('fb'+q), block=document.getElementById('q'+q);
+    const ans=mcAnswers[q], usr=userMC[q]||[];
+    const ok=ans.length===usr.length&&ans.every(x=>usr.includes(x));
+    document.getElementById('choices'+q).querySelectorAll('.choice-item').forEach((item,i)=>{
+      item.classList.remove('selected');
+      if(ans.includes(i+1)) item.classList.add('correct-answer');
+      else if(usr.includes(i+1)) item.classList.add('wrong-answer');
+    });
+    if(ok){ mc+=3; block.classList.add('correct'); fb.className='fb-box correct'; fb.innerHTML='✅ 정답! '+mcExplain[q]; }
+    else { block.classList.add('wrong'); fb.className='fb-box wrong'; fb.innerHTML='❌ '+mcExplain[q]; }
+  }
+  const total=ox+mc;
+  document.getElementById('resScore').innerHTML=total+'<span>/19점</span>';
+  document.getElementById('rdOX').textContent=ox;
+  document.getElementById('rdMC').textContent=mc;
+  const pct=total/19;
+  document.getElementById('resMsg').textContent=pct>=0.9?'🎉 훌륭해요! 거의 완벽합니다!':pct>=0.7?'👍 잘했어요! 조금만 더 복습하면 완벽!':pct>=0.5?'📖 절반 이상 맞혔어요. 개념 정리를 다시 확인해봐요.':'💪 조금 더 공부가 필요해요. 요약본을 다시 읽어봐요!';
+  document.getElementById('resultPanel').classList.add('show');
+  document.getElementById('resultPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('liveScore').innerHTML=total+'<span>/25</span>';
+}
+</script>
+</body>
+</html>
