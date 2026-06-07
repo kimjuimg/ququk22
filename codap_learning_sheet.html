@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>데이터 분석 학습지 — CODAP 수행평가 준비</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;700&display=swap');
+
+:root {
+  --ink: #1c1c2e;
+  --ink-light: #4a4a6a;
+  --ink-muted: #9090aa;
+  --paper: #ffffff;
+  --bg: #f7f7f4;
+  --line: #e0e0ee;
+
+  --c1: #1a4a8a;   --c1-bg: #e8f0fb;  /* 파랑 — 개념 */
+  --c2: #1a5e2e;   --c2-bg: #eafaf1;  /* 초록 — 확인문제 */
+  --c3: #7e3a00;   --c3-bg: #fef3e2;  /* 주황 — CODAP 실습 */
+  --c4: #5a1e8a;   --c4-bg: #f3eafd;  /* 보라 — 예시/그림 */
+  --c5: #8a1a1a;   --c5-bg: #fdecea;  /* 빨강 — 주의/핵심 */
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 10pt;
+  line-height: 1.8;
+}
+
+.page {
+  max-width: 210mm;
+  margin: 0 auto;
+  background: var(--paper);
+  padding: 16mm 18mm 20mm 24mm;
+  box-shadow: 0 0 30px rgba(0,0,0,0.07);
+  min-height: 297mm;
+}
+
+/* ── 헤더 ── */
+.page-header {
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 9px 0 8px;
+  margin-bottom: 6px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+}
+.hd-left .label { font-size: 7.5pt; letter-spacing:.14em; color:var(--ink-light); font-weight:500; }
+.hd-left .title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 16pt; font-weight: 700;
+  line-height: 1.25; margin-top: 2px;
+}
+.hd-right { text-align:right; font-size:8pt; color:var(--ink-light); }
+.name-row { display:flex; gap:7px; align-items:center; margin-top:5px; font-size:8pt; }
+.uline { border-bottom:1px solid #aaa; min-width:30px; display:inline-block; }
+
+.meta-bar {
+  display:flex; gap:20px; margin:8px 0 16px;
+  padding:6px 12px; background:var(--c1-bg);
+  border-left:3px solid var(--c1); font-size:8.5pt; color:var(--ink-light);
+}
+.meta-bar b { color:var(--ink); font-weight:500; }
+
+/* ── 목차 ── */
+.toc {
+  display: grid; grid-template-columns: repeat(4,1fr); gap:6px;
+  margin-bottom: 18px;
+}
+.toc-item {
+  border:0.5px solid var(--line); border-radius:5px;
+  padding:7px 10px; font-size:8pt;
+  display:flex; flex-direction:column; gap:2px;
+}
+.toc-num { font-size:7pt; color:var(--ink-muted); font-weight:500; }
+.toc-name { font-weight:500; color:var(--ink); font-size:8.5pt; }
+.toc-item.s1 { border-left:3px solid var(--c1); }
+.toc-item.s2 { border-left:3px solid var(--c3); }
+.toc-item.s3 { border-left:3px solid var(--c4); }
+.toc-item.s4 { border-left:3px solid var(--c2); }
+
+/* ── 섹션 제목 ── */
+.sec-header {
+  display:flex; align-items:center; gap:8px;
+  margin: 18px 0 10px;
+}
+.sec-badge {
+  width:22px; height:22px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:9pt; font-weight:700; color:#fff; flex-shrink:0;
+}
+.s1 .sec-badge { background:var(--c1); }
+.s2 .sec-badge { background:var(--c3); }
+.s3 .sec-badge { background:var(--c4); }
+.s4 .sec-badge { background:var(--c2); }
+
+.sec-title { font-size:13pt; font-weight:700; color:var(--ink); }
+.sec-sub { font-size:8.5pt; color:var(--ink-muted); margin-left:2px; }
+
+/* ── 개념 카드 ── */
+.concept-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+.concept-card {
+  border:0.5px solid #ccc; border-radius:5px; overflow:hidden;
+}
+.concept-card.full { grid-column: span 2; }
+.cc-head {
+  padding:5px 10px; font-size:8pt; font-weight:500;
+  border-bottom:0.5px solid #ddd;
+}
+.cc-head.blue  { background:var(--c1-bg); color:var(--c1); }
+.cc-head.green { background:var(--c2-bg); color:var(--c2); }
+.cc-head.orange{ background:var(--c3-bg); color:var(--c3); }
+.cc-head.purple{ background:var(--c4-bg); color:var(--c4); }
+.cc-head.red   { background:var(--c5-bg); color:var(--c5); }
+.cc-body { padding:8px 10px; font-size:9pt; line-height:1.75; }
+.cc-body p { margin-bottom:3px; }
+.cc-body p:last-child { margin-bottom:0; }
+.cc-body strong { font-weight:700; }
+.cc-body em { font-style:normal; color:var(--c1); font-weight:500; }
+
+/* 핵심 강조 */
+.key-box {
+  background:var(--c5-bg); border-left:3px solid var(--c5);
+  border-radius:0 4px 4px 0; padding:7px 12px; margin:8px 0;
+  font-size:9pt; color:var(--c5);
+}
+.key-box strong { font-weight:700; }
+
+/* ── 개념 예시 표 ── */
+.ex-table { width:100%; border-collapse:collapse; font-size:8.5pt; margin:8px 0; }
+.ex-table th {
+  background:#f5f5f8; padding:4px 8px;
+  font-weight:500; font-size:8pt; color:var(--ink-light);
+  border:0.5px solid #ddd; text-align:center;
+}
+.ex-table td {
+  padding:3.5px 8px; border:0.5px solid #eee;
+  text-align:center; color:var(--ink);
+}
+.ex-table td:first-child { text-align:left; font-weight:500; }
+.ex-table tr:nth-child(even) td { background:#fafafa; }
+.hi { color:#c0392b; font-weight:700; }
+.lo { color:#1a5276; font-weight:700; }
+
+/* ── 산점도 SVG 영역 ── */
+.scatter-wrap {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:10px 0 14px;
+}
+.scatter-box {
+  border:0.5px solid #ccc; border-radius:5px; overflow:hidden;
+  font-size:7.5pt;
+}
+.scatter-title {
+  padding:4px 8px; font-weight:500; border-bottom:0.5px solid #ddd;
+  font-size:8pt;
+}
+.scatter-title.pos  { background:var(--c2-bg); color:var(--c2); }
+.scatter-title.neg  { background:var(--c5-bg); color:var(--c5); }
+.scatter-title.none { background:#f5f5f8;       color:var(--ink-light); }
+.scatter-svg { padding:6px; display:flex; justify-content:center; }
+.scatter-desc { padding:0 8px 7px; color:var(--ink-light); font-size:7.5pt; text-align:center; }
+
+/* ── CODAP 실습 박스 ── */
+.codap-step {
+  background:#fafaf6; border:0.5px solid var(--line);
+  border-radius:5px; margin-bottom:10px; overflow:hidden;
+}
+.codap-step-head {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 12px; background:var(--c3-bg);
+  border-bottom:0.5px solid #e0c090; font-size:9pt;
+}
+.step-num {
+  width:18px; height:18px; border-radius:50%;
+  background:var(--c3); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:8pt; font-weight:700; flex-shrink:0;
+}
+.step-title { font-weight:500; color:var(--c3); }
+.codap-step-body { padding:8px 12px; font-size:9pt; line-height:1.8; color:var(--ink); }
+.codap-step-body p { margin-bottom:3px; }
+
+/* ── 확인 문제 ── */
+.check-section { margin-top:14px; }
+.check-title {
+  font-size:9pt; font-weight:500; color:var(--c2);
+  border-bottom:1px solid var(--c2-bg);
+  padding-bottom:4px; margin-bottom:8px;
+  display:flex; align-items:center; gap:5px;
+}
+.q-item { margin-bottom:10px; }
+.q-text { font-size:9.5pt; margin-bottom:5px; }
+.q-text b { font-weight:700; }
+.blank-line {
+  height:24px; border-bottom:0.5px solid #bbb;
+  margin-bottom:4px; padding: 0 4px;
+  display:flex; align-items:center; font-size:9pt;
+}
+.choice-row { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 6px; font-size:9pt; }
+.choice {
+  display:flex; align-items:center; gap:5px;
+  padding:3px 10px; border:0.5px solid #ccc;
+  border-radius:12px;
+}
+.circle { width:13px; height:13px; border:1px solid #aaa; border-radius:50%; flex-shrink:0; }
+.fill-box {
+  border-bottom:0.5px solid #bbb; min-width:120px;
+  display:inline-block; margin:0 4px; vertical-align:bottom;
+}
+
+/* 인구 개념 정의표 */
+.def-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:8px 0 12px; }
+.def-card {
+  border:0.5px solid #ccc; border-radius:4px; overflow:hidden; font-size:8.5pt;
+}
+.def-head {
+  padding:4px 10px; font-weight:500; font-size:8pt;
+  border-bottom:0.5px solid #ddd;
+}
+.def-head.blue   { background:var(--c1-bg); color:var(--c1); }
+.def-head.orange { background:var(--c3-bg); color:var(--c3); }
+.def-head.green  { background:var(--c2-bg); color:var(--c2); }
+.def-head.purple { background:var(--c4-bg); color:var(--c4); }
+.def-body { padding:6px 10px; color:var(--ink); line-height:1.7; }
+.def-body p { margin-bottom:2px; }
+.def-body .ex { font-size:8pt; color:var(--ink-muted); }
+
+/* 구분선 */
+.div { border:none; border-top:0.5px dashed #ccc; margin:16px 0; }
+
+@media print {
+  body { background:white; }
+  .page { box-shadow:none; margin:0; padding:12mm 14mm 16mm 20mm; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- 헤더 -->
+<div class="page-header">
+  <div class="hd-left">
+    <div class="label">정보 · 사회 융합 / 데이터 분석 단원 — 수행평가 사전 학습</div>
+    <div class="title">데이터로 세상 읽기<br><span style="font-size:12pt; font-weight:400;">CODAP 수행평가 준비 학습지</span></div>
+  </div>
+  <div class="hd-right">
+    <div class="name-row">
+      <span><span class="uline">&nbsp;&nbsp;&nbsp;&nbsp;</span>학년</span>
+      <span><span class="uline">&nbsp;&nbsp;&nbsp;&nbsp;</span>반</span>
+      <span><span class="uline">&nbsp;&nbsp;&nbsp;&nbsp;</span>번</span>
+      <span><span class="uline">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></span>
+    </div>
+  </div>
+</div>
+
+<div class="meta-bar">
+  <span><b>학습 목표</b> 변수·상관관계·산점도 개념을 이해하고, CODAP으로 아시아 인구 데이터를 분석할 수 있다.</span>
+</div>
+
+<!-- 목차 -->
+<div class="toc">
+  <div class="toc-item s1"><span class="toc-num">STEP 1</span><span class="toc-name">데이터와 변수</span></div>
+  <div class="toc-item s2"><span class="toc-num">STEP 2</span><span class="toc-name">인구 지표 개념</span></div>
+  <div class="toc-item s3"><span class="toc-num">STEP 3</span><span class="toc-name">산점도와 상관관계</span></div>
+  <div class="toc-item s4"><span class="toc-num">STEP 4</span><span class="toc-name">CODAP 실습</span></div>
+</div>
+
+<!-- ══════════════ STEP 1 ══════════════ -->
+<div class="sec-header s1">
+  <div class="sec-badge">1</div>
+  <div>
+    <div class="sec-title">데이터와 변수란 무엇일까요?</div>
+    <div class="sec-sub">수행평가에서 축에 올릴 "재료"를 이해해요</div>
+  </div>
+</div>
+
+<div class="concept-grid">
+  <div class="concept-card">
+    <div class="cc-head blue">📦 데이터(data)란?</div>
+    <div class="cc-body">
+      <p>관찰하거나 측정해서 얻은 <strong>숫자나 문자 정보</strong>예요.</p>
+      <p>예) 한국의 합계출산율 <em>0.72명</em>, 일본의 기대수명 <em>84.7세</em></p>
+      <p>데이터 하나만으로는 알 수 없지만, <strong>여러 나라를 비교</strong>하면 패턴이 보여요.</p>
+    </div>
+  </div>
+  <div class="concept-card">
+    <div class="cc-head blue">🔢 변수(variable)란?</div>
+    <div class="cc-body">
+      <p>나라마다 값이 <strong>달라지는 항목</strong>을 변수라고 해요.</p>
+      <p>예) 합계출산율 — 한국 0.72, 파키스탄 3.60</p>
+      <p>CODAP에서 <em>x축·y축에 올리는 것</em>이 바로 변수예요.</p>
+    </div>
+  </div>
+  <div class="concept-card full">
+    <div class="cc-head blue">📋 이번 수행평가에서 사용하는 변수 목록</div>
+    <div class="cc-body" style="padding:0;">
+      <table class="ex-table" style="margin:0;">
+        <thead>
+          <tr><th>변수 이름</th><th>무엇을 나타내나요?</th><th>단위</th><th>예시 (한국)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>총인구</td><td>나라 전체 사람 수</td><td>만 명</td><td>5,175만 명</td></tr>
+          <tr><td>인구밀도</td><td>1㎢당 사람 수</td><td>명/㎢</td><td>523명/㎢</td></tr>
+          <tr><td>인구증가율</td><td>인구가 늘거나 줄어드는 비율</td><td>%</td><td class="hi">-0.041%</td></tr>
+          <tr><td>기대수명</td><td>평균적으로 사는 나이</td><td>세</td><td>84.3세</td></tr>
+          <tr><td>합계출산율</td><td>여성 1명이 낳는 평균 자녀 수</td><td>명</td><td class="hi">0.72명</td></tr>
+          <tr><td>중위연령</td><td>전체 인구를 나이순으로 세웠을 때 딱 가운데 나이</td><td>세</td><td>44.5세</td></tr>
+          <tr><td>영아사망률</td><td>출생 1,000명 중 1세 이전에 사망하는 수</td><td>명/천 명</td><td>2.1명</td></tr>
+          <tr><td>유소년비율</td><td>전체 인구 중 0~14세 비율</td><td>%</td><td>11.0%</td></tr>
+          <tr><td>노년비율</td><td>전체 인구 중 65세 이상 비율</td><td>%</td><td>18.3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="check-section">
+  <div class="check-title">✅ STEP 1 확인 문제</div>
+  <div class="q-item">
+    <div class="q-text"><b>Q1.</b> 아래 빈칸을 채우세요.</div>
+    <div class="blank-line">나라마다 값이 달라지는 항목을 <span class="fill-box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>(이)라고 한다.</div>
+  </div>
+  <div class="q-item">
+    <div class="q-text"><b>Q2.</b> 아래 중 <u>변수</u>가 아닌 것을 고르세요.</div>
+    <div class="choice-row">
+      <span class="choice"><span class="circle"></span>합계출산율</span>
+      <span class="choice"><span class="circle"></span>기대수명</span>
+      <span class="choice"><span class="circle"></span>"아시아"라는 단어 자체</span>
+      <span class="choice"><span class="circle"></span>인구밀도</span>
+    </div>
+  </div>
+</div>
+
+<div class="div"></div>
+
+<!-- ══════════════ STEP 2 ══════════════ -->
+<div class="sec-header s2">
+  <div class="sec-badge" style="background:var(--c3);">2</div>
+  <div>
+    <div class="sec-title">인구 지표 개념 이해하기</div>
+    <div class="sec-sub">변수가 의미하는 것을 알아야 그래프를 읽을 수 있어요</div>
+  </div>
+</div>
+
+<div class="def-grid">
+  <div class="def-card">
+    <div class="def-head blue">🍼 합계출산율</div>
+    <div class="def-body">
+      <p>여성 한 명이 평생 동안 낳을 것으로 예상되는 <strong>평균 자녀 수</strong>예요.</p>
+      <p>인구를 유지하려면 <strong>약 2.1명</strong>이 필요해요.</p>
+      <p class="ex">한국 0.72명 ← 15개국 최저 / 파키스탄 3.60명 ← 최고</p>
+    </div>
+  </div>
+  <div class="def-card">
+    <div class="def-head orange">📅 중위연령</div>
+    <div class="def-body">
+      <p>전체 인구를 나이순으로 줄 세웠을 때 <strong>정확히 중간</strong>에 있는 사람의 나이예요.</p>
+      <p>중위연령이 높다 = <strong>상대적으로 나이 든 사람이 많다</strong>는 뜻.</p>
+      <p class="ex">일본 49.0세 (고령) vs 파키스탄 20.3세 (젊은 나라)</p>
+    </div>
+  </div>
+  <div class="def-card">
+    <div class="def-head green">💓 기대수명</div>
+    <div class="def-body">
+      <p>지금 태어난 아기가 평균적으로 <strong>몇 살까지 살 수 있는지</strong>를 나타내요.</p>
+      <p>의료·위생 수준이 높을수록 기대수명이 <strong>길어지는 경향</strong>이 있어요.</p>
+      <p class="ex">일본 84.7세 (최고) vs 미얀마 66.9세 (최저)</p>
+    </div>
+  </div>
+  <div class="def-card">
+    <div class="def-head purple">👶 영아사망률</div>
+    <div class="def-body">
+      <p>출생아 <strong>1,000명 중 1살이 되기 전에 사망하는 아기 수</strong>예요.</p>
+      <p>의료·위생 수준과 <strong>반비례</strong>해요. 낮을수록 살기 좋은 환경.</p>
+      <p class="ex">파키스탄 49.4명 (최고) vs 일본 1.6명 (최저)</p>
+    </div>
+  </div>
+</div>
+
+<div class="key-box">
+  🔑 <strong>핵심 연결 고리:</strong> 출산율↑ → 유소년 많음 → 중위연령↓ / 기대수명↑ + 출산율↓ → 노년 많음 → 중위연령↑
+</div>
+
+<div class="check-section">
+  <div class="check-title">✅ STEP 2 확인 문제</div>
+  <div class="q-item">
+    <div class="q-text"><b>Q3.</b> 중위연령이 <u>높은</u> 나라의 특징으로 옳은 것을 고르세요.</div>
+    <div class="choice-row">
+      <span class="choice"><span class="circle"></span>젊은 사람이 많다</span>
+      <span class="choice"><span class="circle"></span>어린이가 많다</span>
+      <span class="choice"><span class="circle"></span>노인 인구 비율이 높다</span>
+      <span class="choice"><span class="circle"></span>출산율이 높다</span>
+    </div>
+  </div>
+  <div class="q-item">
+    <div class="q-text"><b>Q4.</b> 영아사망률이 <span class="fill-box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>수록 의료·위생 수준이 높다고 볼 수 있다.</div>
+  </div>
+</div>
+
+<div class="div"></div>
+
+<!-- ══════════════ STEP 3 ══════════════ -->
+<div class="sec-header s3">
+  <div class="sec-badge" style="background:var(--c4);">3</div>
+  <div>
+    <div class="sec-title">산점도와 상관관계</div>
+    <div class="sec-sub">수행평가에서 그래프를 읽는 핵심 개념이에요</div>
+  </div>
+</div>
+
+<div class="concept-grid">
+  <div class="concept-card full">
+    <div class="cc-head purple">📈 산점도(scatter plot)란?</div>
+    <div class="cc-body">
+      <p>두 변수의 관계를 점으로 표현한 그래프예요. <em>x축</em>에 하나, <em>y축</em>에 하나를 놓으면 각 나라가 점 하나로 찍혀요.</p>
+      <p>점들의 전체적인 흐름을 보면 두 변수가 <strong>어떤 관계인지</strong> 알 수 있어요.</p>
+      <p style="margin-top:4px; font-size:8.5pt; color:var(--ink-muted);">예) x축 = 합계출산율, y축 = 중위연령 → 출산율이 높은 나라는 어떤 위치에 찍힐까요?</p>
+    </div>
+  </div>
+</div>
+
+<!-- 산점도 예시 3종 SVG -->
+<div class="scatter-wrap">
+
+  <!-- 양의 상관 -->
+  <div class="scatter-box">
+    <div class="scatter-title pos">① 양의 상관관계 (+)</div>
+    <div class="scatter-svg">
+      <svg width="120" height="100" viewBox="0 0 120 100">
+        <line x1="10" y1="90" x2="110" y2="90" stroke="#aaa" stroke-width="1"/>
+        <line x1="10" y1="90" x2="10" y2="10" stroke="#aaa" stroke-width="1"/>
+        <text x="60" y="100" text-anchor="middle" font-size="8" fill="#888">x축</text>
+        <text x="4" y="50" text-anchor="middle" font-size="8" fill="#888" transform="rotate(-90,4,50)">y축</text>
+        <!-- 점들 우상향 -->
+        <circle cx="20" cy="80" r="4" fill="#1a9e75" opacity="0.7"/>
+        <circle cx="35" cy="70" r="4" fill="#1a9e75" opacity="0.7"/>
+        <circle cx="48" cy="62" r="4" fill="#1a9e75" opacity="0.7"/>
+        <circle cx="58" cy="52" r="4" fill="#1a9e75" opacity="0.7"/>
+        <circle cx="70" cy="44" r="4" fill="#1a9e75" opacity="0.7"/>
+        <circle cx="82" cy="34" r="4" fill="#1a9e75" opacity="0.7"/>
+        <circle cx="95" cy="24" r="4" fill="#1a9e75" opacity="0.7"/>
+        <!-- 추세선 -->
+        <line x1="16" y1="84" x2="100" y2="18" stroke="#1a9e75" stroke-width="1.2" stroke-dasharray="3,2" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="scatter-desc">x↑ → y↑<br>함께 올라가는 관계</div>
+  </div>
+
+  <!-- 음의 상관 -->
+  <div class="scatter-box">
+    <div class="scatter-title neg">② 음의 상관관계 (−)</div>
+    <div class="scatter-svg">
+      <svg width="120" height="100" viewBox="0 0 120 100">
+        <line x1="10" y1="90" x2="110" y2="90" stroke="#aaa" stroke-width="1"/>
+        <line x1="10" y1="90" x2="10" y2="10" stroke="#aaa" stroke-width="1"/>
+        <text x="60" y="100" text-anchor="middle" font-size="8" fill="#888">x축</text>
+        <text x="4" y="50" text-anchor="middle" font-size="8" fill="#888" transform="rotate(-90,4,50)">y축</text>
+        <!-- 점들 우하향 -->
+        <circle cx="20" cy="22" r="4" fill="#c0392b" opacity="0.7"/>
+        <circle cx="33" cy="32" r="4" fill="#c0392b" opacity="0.7"/>
+        <circle cx="47" cy="42" r="4" fill="#c0392b" opacity="0.7"/>
+        <circle cx="58" cy="52" r="4" fill="#c0392b" opacity="0.7"/>
+        <circle cx="70" cy="60" r="4" fill="#c0392b" opacity="0.7"/>
+        <circle cx="83" cy="70" r="4" fill="#c0392b" opacity="0.7"/>
+        <circle cx="96" cy="80" r="4" fill="#c0392b" opacity="0.7"/>
+        <line x1="16" y1="18" x2="100" y2="84" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="3,2" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="scatter-desc">x↑ → y↓<br>하나 오르면 하나 내려가는 관계</div>
+  </div>
+
+  <!-- 무상관 -->
+  <div class="scatter-box">
+    <div class="scatter-title none">③ 상관관계 없음</div>
+    <div class="scatter-svg">
+      <svg width="120" height="100" viewBox="0 0 120 100">
+        <line x1="10" y1="90" x2="110" y2="90" stroke="#aaa" stroke-width="1"/>
+        <line x1="10" y1="90" x2="10" y2="10" stroke="#aaa" stroke-width="1"/>
+        <text x="60" y="100" text-anchor="middle" font-size="8" fill="#888">x축</text>
+        <text x="4" y="50" text-anchor="middle" font-size="8" fill="#888" transform="rotate(-90,4,50)">y축</text>
+        <!-- 점들 무작위 -->
+        <circle cx="22" cy="60" r="4" fill="#888" opacity="0.6"/>
+        <circle cx="38" cy="25" r="4" fill="#888" opacity="0.6"/>
+        <circle cx="50" cy="75" r="4" fill="#888" opacity="0.6"/>
+        <circle cx="60" cy="35" r="4" fill="#888" opacity="0.6"/>
+        <circle cx="72" cy="80" r="4" fill="#888" opacity="0.6"/>
+        <circle cx="82" cy="20" r="4" fill="#888" opacity="0.6"/>
+        <circle cx="95" cy="55" r="4" fill="#888" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="scatter-desc">방향 없이 흩어짐<br>두 변수는 관련 없음</div>
+  </div>
+</div>
+
+<!-- 실제 데이터 예시 -->
+<div class="concept-card full" style="border:0.5px solid #ccc; border-radius:5px; margin-bottom:10px;">
+  <div class="cc-head purple">🌏 실제 데이터로 연습 — 합계출산율 vs 중위연령</div>
+  <div class="cc-body" style="padding:0;">
+    <table class="ex-table" style="margin:0;">
+      <thead>
+        <tr><th>국가</th><th>합계출산율(명) → x축</th><th>중위연령(세) → y축</th><th>그래프에서 위치</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>한국</td><td class="lo">0.72 (최저)</td><td class="hi">44.5</td><td>왼쪽 위</td></tr>
+        <tr><td>일본</td><td>1.21</td><td class="hi">49.0 (최고)</td><td>왼쪽 위</td></tr>
+        <tr><td>인도</td><td>1.98</td><td>28.1</td><td>가운데</td></tr>
+        <tr><td>몽골</td><td>2.69</td><td>26.8</td><td>오른쪽 아래</td></tr>
+        <tr><td>파키스탄</td><td class="hi">3.60 (최고)</td><td class="lo">20.3 (최저)</td><td>오른쪽 아래</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="key-box">
+  🔑 출산율이 낮을수록 중위연령이 <strong>높다</strong> → <strong>음의 상관관계</strong>예요!<br>
+  (x↑이면 y↓ → 음의 상관 / 여기서는 x인 출산율↑이면 y인 중위연령↓)
+</div>
+
+<div class="check-section">
+  <div class="check-title">✅ STEP 3 확인 문제</div>
+  <div class="q-item">
+    <div class="q-text"><b>Q5.</b> 기대수명이 높은 나라는 영아사망률이 낮은 경향이 있습니다. 이 관계를 뭐라고 하나요?</div>
+    <div class="choice-row">
+      <span class="choice"><span class="circle"></span>양의 상관관계</span>
+      <span class="choice"><span class="circle"></span>음의 상관관계</span>
+      <span class="choice"><span class="circle"></span>상관관계 없음</span>
+    </div>
+  </div>
+  <div class="q-item">
+    <div class="q-text"><b>Q6.</b> 산점도에서 점들이 오른쪽 위 방향으로 모여 있으면 <span class="fill-box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>의 상관관계라고 한다.</div>
+  </div>
+  <div class="q-item">
+    <div class="q-text"><b>Q7.</b> 아래 설명 중 <u>산점도</u>에 대한 설명으로 옳지 않은 것을 고르세요.</div>
+    <div class="choice-row">
+      <span class="choice"><span class="circle"></span>두 변수의 관계를 점으로 표현한다</span>
+      <span class="choice"><span class="circle"></span>x축과 y축에 서로 다른 변수를 놓는다</span>
+      <span class="choice"><span class="circle"></span>점이 많을수록 상관관계가 강하다</span>
+      <span class="choice"><span class="circle"></span>추세선의 방향으로 관계를 판단할 수 있다</span>
+    </div>
+  </div>
+</div>
+
+<div class="div"></div>
+
+<!-- ══════════════ STEP 4 ══════════════ -->
+<div class="sec-header s4">
+  <div class="sec-badge" style="background:var(--c2);">4</div>
+  <div>
+    <div class="sec-title">CODAP 실습 — 직접 해보기</div>
+    <div class="sec-sub">수행평가와 똑같은 방법으로 연습해요</div>
+  </div>
+</div>
+
+<div class="codap-step">
+  <div class="codap-step-head"><div class="step-num">1</div><div class="step-title">CODAP 접속하기</div></div>
+  <div class="codap-step-body">
+    <p>아래 주소로 접속하거나, 선생님이 제공하는 QR 코드를 스캔하세요.</p>
+    <p style="font-family:monospace; font-size:8pt; background:#f5f5f8; padding:4px 8px; border-radius:3px; margin:4px 0; word-break:break-all;">
+      https://codap.concord.org/app/static/dg/ko/cert/index.html#shared=https%3A%2F%2Fcfm-shared.concord.org%2FQikIHBcieh45FmSte5XF%2Ffile.json
+    </p>
+    <p>접속하면 15개국 데이터가 표와 그래프 형태로 보여요.</p>
+  </div>
+</div>
+
+<div class="codap-step">
+  <div class="codap-step-head"><div class="step-num">2</div><div class="step-title">그래프 창 열기</div></div>
+  <div class="codap-step-body">
+    <p>화면 오른쪽의 <strong>그래프(Graph)</strong> 영역을 클릭하세요.</p>
+    <p>비어있는 산점도 창이 열리면 준비 완료!</p>
+  </div>
+</div>
+
+<div class="codap-step">
+  <div class="codap-step-head"><div class="step-num">3</div><div class="step-title">축에 변수 끌어다 놓기</div></div>
+  <div class="codap-step-body">
+    <p>왼쪽 데이터 표에서 변수 이름을 <strong>클릭한 채로 끌어서(드래그)</strong> 그래프의 x축 또는 y축에 놓으세요.</p>
+    <p>x축: 가로 / y축: 세로 — 원하는 변수를 각각 놓으면 점들이 자동으로 그려져요.</p>
+  </div>
+</div>
+
+<div class="codap-step">
+  <div class="codap-step-head"><div class="step-num">4</div><div class="step-title">점에 마우스 올리기</div></div>
+  <div class="codap-step-body">
+    <p>그래프의 점 위에 마우스를 올리면 <strong>어느 나라인지</strong>와 <strong>정확한 수치</strong>가 표시돼요.</p>
+    <p>특이하게 떨어진 점(이상값)이 있으면 어느 나라인지 꼭 확인해 보세요!</p>
+  </div>
+</div>
+
+<!-- 연습 활동 -->
+<div style="margin-top:12px; border:0.5px solid var(--c2); border-radius:5px; overflow:hidden;">
+  <div style="background:var(--c2-bg); color:var(--c2); padding:6px 12px; font-size:9pt; font-weight:500; border-bottom:0.5px solid #b0ddc0;">
+    ✏️ 사전 연습 — 수행평가 전에 꼭 해보세요
+  </div>
+  <div style="padding:10px 12px; font-size:9pt;">
+    <div class="q-item">
+      <div class="q-text"><b>연습 1.</b> x축 = <em>합계출산율</em>, y축 = <em>중위연령</em>으로 그래프를 그려 보세요.</div>
+      <div class="blank-line">점들이 <span class="fill-box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> 방향으로 모여 있고, 이는 <span class="fill-box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>의 상관관계이다.</div>
+    </div>
+    <div class="q-item" style="margin-top:8px;">
+      <div class="q-text"><b>연습 2.</b> x축 = <em>기대수명</em>, y축 = <em>영아사망률</em>로 그래프를 그려 보세요.</div>
+      <div class="blank-line">기대수명이 높은 나라일수록 영아사망률은 <span class="fill-box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>는 경향이 있다.</div>
+      <div class="blank-line">가장 눈에 띄는 나라: <span class="fill-box">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> , 이유: &nbsp;</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page -->
+</body>
+</html>
